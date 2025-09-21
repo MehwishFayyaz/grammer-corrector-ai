@@ -1,103 +1,195 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState } from 'react';
+import { CheckCircle, Copy, RotateCcw, Sparkles, AlertCircle } from 'lucide-react';
+
+export default function GrammarCorrector() {
+  const [inputText, setInputText] = useState('');
+  const [correctedText, setCorrectedText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function callSpellAPI(text: string) {
+    const res = await fetch('/api/correct', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) throw new Error('Spell API failed');
+    const data = await res.json();
+    return (data.corrected as string) ?? '';
+  }
+
+  const correctGrammar = async () => {
+    if (!inputText.trim()) return;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result = await callSpellAPI(inputText);
+      setCorrectedText(result);
+    } catch (e: any) {
+      setError('Spell service unavailable. Please try again.');
+      setCorrectedText(inputText);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const copyToClipboard = async () => {
+    if (correctedText) {
+      await navigator.clipboard.writeText(correctedText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const clearAll = () => {
+    setInputText('');
+    setCorrectedText('');
+    setCopied(false);
+    setError(null);
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="container mx-auto px-4 py-8 max-w-6xl">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center mb-4">
+            <Sparkles className="h-10 w-10 text-blue-500 mr-3" />
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              AI Grammar Corrector
+            </h1>
+          </div>
+          <p className="text-gray-600 dark:text-gray-300 text-lg max-w-2xl mx-auto">
+            Transform your writing with AI-powered grammar and spelling correction.
+          </p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        {/* Main Content */}
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* Input Section */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
+              <h2 className="text-white font-semibold text-lg flex items-center">
+                <AlertCircle className="h-5 w-5 mr-2" />
+                Original Text
+              </h2>
+            </div>
+            <div className="p-6">
+              <textarea
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder={"Type your text here to correct grammar and spelling mistakes...\n\nSimple test: i have a bok and teh grammer is wrong"}
+                className="w-full h-64 p-4 border-2 border-gray-200 dark:border-gray-600 rounded-xl resize-none focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 transition-all duration-200"
+              />
+              <div className="flex justify-between items-center mt-4">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  {inputText.length} characters
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={clearAll}
+                    className="px-4 py-2 text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-colors duration-200 flex items-center gap-1"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    Clear
+                  </button>
+                  <button
+                    onClick={correctGrammar}
+                    disabled={!inputText.trim() || isLoading}
+                    className="px-6 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
+                  >
+                    {isLoading ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    ) : (
+                      <Sparkles className="h-4 w-4" />
+                    )}
+                    {isLoading ? 'Correcting...' : 'Correct Grammar'}
+                  </button>
+                </div>
+              </div>
+              {error && (
+                <div className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</div>
+              )}
+            </div>
+          </div>
+
+          {/* Output Section */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4">
+              <h2 className="text-white font-semibold text-lg flex items-center">
+                <CheckCircle className="h-5 w-5 mr-2" />
+                Corrected Text
+              </h2>
+            </div>
+            <div className="p-6">
+              <div className="w-full h-64 p-4 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 overflow-y-auto">
+                {correctedText ? (
+                  <div className="whitespace-pre-wrap">{correctedText}</div>
+                ) : (
+                  <div className="text-gray-400 dark:text-gray-500 italic">
+                    Your corrected text will appear here...
+                  </div>
+                )}
+              </div>
+              <div className="flex justify-between items-center mt-4">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  {correctedText.length} characters
+                </span>
+                {correctedText && (
+                  <button
+                    onClick={copyToClipboard}
+                    className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg transition-all duration-200 flex items-center gap-2"
+                  >
+                    <Copy className="h-4 w-4" />
+                    {copied ? 'Copied!' : 'Copy Text'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Features Section */}
+        <div className="mt-12 grid md:grid-cols-3 gap-6">
+          <div className="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700">
+            <div className="bg-blue-100 dark:bg-blue-900 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Sparkles className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+            </div>
+            <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">AI-Powered</h3>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">
+              Advanced spell-check powered by a large English dictionary.
+            </p>
+          </div>
+          
+          <div className="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700">
+            <div className="bg-green-100 dark:bg-green-900 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+            </div>
+            <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">Fast & Simple</h3>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">
+              Clean interface with instant corrections - no complicated setup
+            </p>
+          </div>
+          
+          <div className="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700">
+            <div className="bg-purple-100 dark:bg-purple-900 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Copy className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+            </div>
+            <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">Easy Export</h3>
+            <p className="text-gray-600 dark:text-gray-400 text-sm">
+              Copy corrected text with one click for use anywhere
+            </p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="text-center mt-12 text-gray-500 dark:text-gray-400">
+          <p>Made with ❤️ for better writing</p>
+        </div>
+      </div>
     </div>
   );
 }
